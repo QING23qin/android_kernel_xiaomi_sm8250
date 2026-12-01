@@ -1,0 +1,29 @@
+
+name: Import Branch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Import HyperSU branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+
+          git init repo
+          cd repo
+
+          git remote add source https://github.com/KirinNova/android_kernel_xiaomi_sm8250.git
+          git fetch source refs/heads/HyperSU
+
+          git remote add target https://github.com/QING23qin/android_kernel_xiaomi_sm8250.git
+
+          git push https://x-access-token:${GH_TOKEN}@github.com/QING23qin/android_kernel_xiaomi_sm8250.git FETCH_HEAD:refs/heads/HyperSU
