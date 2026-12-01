@@ -1,28 +1,40 @@
-
 name: Import Branch
 
 on:
   workflow_dispatch:
 
-permissions: write-all
+permissions:
+  contents: write
 
 jobs:
   import:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Import HyperSU branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Import HyperSU source snapshot
         run: |
           set -e
 
-          git init repo
-          cd repo
+          mkdir source
+          cd source
 
-          git remote add source https://github.com/KirinNova/android_kernel_xiaomi_sm8250.git
-          git fetch source refs/heads/HyperSU
+          curl -L https://github.com/KirinNova/android_kernel_xiaomi_sm8250/archive/refs/heads/HyperSU.tar.gz -o source.tar.gz
 
-          git remote add target https://github.com/QING23qin/android_kernel_xiaomi_sm8250.git
+          tar -xzf source.tar.gz --strip-components=1
 
-          git push https://x-access-token:${GH_TOKEN}@github.com/QING23qin/android_kernel_xiaomi_sm8250.git FETCH_HEAD:refs/heads/HyperSU
+          rm -f source.tar.gz
+
+          rm -rf .github/workflows
+
+          git init
+          git config user.name "GitHub Actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .
+          git commit -m "Import HyperSU source snapshot"
+
+          git branch -M HyperSU
+
+          git remote add origin https://github.com/QING23qin/android_kernel_xiaomi_sm8250.git
+
+          git push origin HyperSU
